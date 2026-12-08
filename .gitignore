@@ -1,0 +1,16 @@
+# Python environment and caches
+/.venv/
+__pycache__/
+*.py[cod]
+/.pytest_cache/
+
+# Local workspace files
+/.omc/
+/.docs/
+/NOTES.md
+
+# Simulation data and logs
+/results/
+
+# Course handout with restricted distribution
+/docs/Project Description-2026.pdf

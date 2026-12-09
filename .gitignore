@@ -12,5 +12,9 @@ __pycache__/
 # Simulation data and logs
 /results/
 
+# Local Mission 2 photo and comparison
+/data/origin.jpg
+/figures/mission2_images.png
+
 # Course handout with restricted distribution
 /docs/Project Description-2026.pdf

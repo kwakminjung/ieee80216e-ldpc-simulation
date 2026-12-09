@@ -5,7 +5,7 @@ the bits into blocks of k = 288 (zero padding for the last block), encode, BPSK,
 AWGN, decode, rebuild the image, compare with the uncoded (received) image.
 Saves figures/mission2_images.png.
 
-Run:  .venv/bin/python mission2_image.py [image_path]     (default data/origin_img.jpg, about 15 s)
+Run:  .venv/bin/python mission2_image.py [image_path]     (default data/origin.jpg, about 15 s)
 """
 
 import sys
@@ -14,7 +14,7 @@ from pathlib import Path
 
 import matplotlib.pyplot as plt
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageOps
 
 from ldpc.channel.awgn_channel import awgn_channel
 from ldpc.channel.bpsk_modulate import bpsk_modulate
@@ -27,14 +27,14 @@ from ldpc.decoder.sum_product_decode import sum_product_decode
 from ldpc.utils.bits_to_image import bits_to_image
 from ldpc.utils.image_to_bits import image_to_bits
 
-IMAGE_PATH = Path(__file__).parent / "data" / "origin_img.jpg"
+IMAGE_PATH = Path(__file__).parent / "data" / "origin.jpg"
 MAX_SIDE = 256          # longest side in pixels after resizing -> keeps the run well under 1 minute
 EBN0_DB = [0.0, 3.0]    # low: below the LDPC waterfall;  high: LDPC error-free, uncoded still 2 % wrong
 WORDS_PER_CHUNK = 1000  # codewords decoded together (limits memory)
 
 
 def load_image(path, max_side):
-    image = Image.open(path).convert("RGB")
+    image = ImageOps.exif_transpose(Image.open(path)).convert("RGB")  # phone photos store rotation in EXIF
     image.thumbnail((max_side, max_side))        # keeps the aspect ratio
     return np.array(image)
 
@@ -93,7 +93,8 @@ def main():
 
 def plot_images(image, rows):
     surface, ink = "#fcfcfb", "#0b0b0b"
-    fig, axes = plt.subplots(len(rows), 3, figsize=(12, 3.9 * len(rows)), facecolor=surface)
+    panel_width = 3.2 * image.shape[1] / image.shape[0] + 0.4   # image 3.2 in high + margin
+    fig, axes = plt.subplots(len(rows), 3, figsize=(3 * panel_width, 4.2 * len(rows)), facecolor=surface)
     for row_axes, (ebn0, img_uncoded, ber_uncoded, img_ldpc, ber_ldpc) in zip(axes, rows):
         panels = [(image, "Original\n(sent)"),
                   (img_uncoded, f"Uncoded BPSK, {ebn0:g} dB\nBER = {ber_uncoded:.2e}"),
